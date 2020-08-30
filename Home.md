@@ -4,7 +4,7 @@ Welcome to the pygamelib wiki!
 
 # Quick links:
 ## Migrate from 1.1.1 to 1.2.0+
-[Migration notes](https://github.com/arnauddupuis/pygamelib/wiki/Migrating-from-hac-game-lib-1.1.x-to-pygamelib-1.2.0-)
+[Migration notes](https://github.com/arnauddupuis/pygamelib/wiki/Migrating-from-hac%E2%80%90game%E2%80%90lib-1.1.x-to-pygamelib-1.2.0)
 
 ## Tutorials
 ### Beginners / new programmers
