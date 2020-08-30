@@ -3,6 +3,9 @@ Welcome to the pygamelib wiki!
 :construction: **This is a work in progress!** :construction:
 
 # Quick links:
+## Migrate from 1.1.1 to 1.2.0+
+[Migration notes](https://github.com/arnauddupuis/pygamelib/wiki/Migrating-from-hac-game-lib-1.1.x-to-pygamelib-1.2.0-)
+
 ## Tutorials
 ### Beginners / new programmers
 These tutorials aims at honing freshly acquired coding skills through the pygamelib. They also serves as introduction the the library itself.
