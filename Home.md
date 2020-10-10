@@ -21,10 +21,12 @@ In this section we have the more advanced tutorials. Taking on problems like imp
 
 ## Other links
 
+### Discord
 We have a Discord server were you can ask your questions or discuss the library:
 https://discord.gg/ZtVaMqr.
 
-API documentation:
+### API documentation
+The API documentation is published on ReadTheDocs:  
 https://pygamelib.readthedocs.io/
 
 Video tutorials
