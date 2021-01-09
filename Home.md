@@ -12,7 +12,7 @@ These tutorials aims at honing freshly acquired coding skills through the pygame
 
 **Getting started:**
 
- 1. [Installation and getting ready to code](Getting-started-installation.md)
+ 1. [Installation and getting ready to code](https://github.com/arnauddupuis/pygamelib/wiki/Getting-started-installation)
  2. [The board](Getting-started-Board.md)
  3. [The Game object](Getting-started-Game.md)
 
