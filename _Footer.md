@@ -1,1 +1,1 @@
-This is a footer test
+[Home](https://github.com/arnauddupuis/pygamelib/wiki/) - [Source Code](https://github.com/arnauddupuis/pygamelib/) - [API Documentation](https://pygamelib.readthedocs.io/en/latest/index.html)
