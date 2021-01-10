@@ -133,4 +133,4 @@ Later, to update the pygamelib, just re-run `pip` with the `-U` flag:
 pip install -U --user pygamelib
 ```
 
-You are now all set! Let's get started with the [Board object](Getting-started-Board.md).
+You are now all set! Let's get started with the [Board object](Getting-started-Board).
