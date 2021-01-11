@@ -102,7 +102,6 @@ But how do we see the created board? Well, that's actually very easy:
 \o/ hurray!  
 Well, it's completly empty and not very beautiful but it works!
 
-TODO: display height, width and size to illustrate the "Important" before
 Now let's display the characteristics of that board:
 
 ```python
@@ -182,7 +181,7 @@ Our board now looks like a square but the borders don't fit. So let's change tha
 >>> 
 ```
 
-It almost looks like what we want but we still have a issue: now our left and right border are single characters so our top and bottom boarder "spills". Well, we can solve that too.
+It almost looks like what we want but we still have a issue: now our left and right border are single characters so our top and bottom border "spills". Well, we can solve that too.
 
 ```python
 >>> my_board.ui_border_left = '| '
