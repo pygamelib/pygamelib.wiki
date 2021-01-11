@@ -2,6 +2,12 @@
 
 # Getting started: the Board
 
+## Requirements
+
+The pygamelib must be installed on your computer.
+
+You need to know how to execute a python program or to 
+
 ## Introduction
 
 In the pygamelib, the board is a particularly important object. It is the base for a level. In the tabletop game of chess, it would be the chess board: it is the universe in which all pieces evolve.
@@ -221,7 +227,12 @@ Next step: let's put something in that board.
 
 ### Add items to the board
 
-explain board items
+A board alone is not much fun, so we need to populate it. To do so, we can use all the items (i.e objects) from the `pygamelib.board_items` module.
+A Board object will only accept board items. Trying to place anything else will trigger an exception (and your game will crash). The reason is very simple: the board needs to know that the objects that are placed on it have a common programing interface for management.
+
+> ***Important:*** all objects placed on a Board object **must be** subclass of pygamelib.board_items.BoardItem.
+
+Fortunately, the `pygamelib.board_items` module is full of board items already ready for you to use. Let's start by adding some walls.
 
 add some walls
 
