@@ -201,7 +201,7 @@ It almost looks like what we want but we still have a issue: now our left and ri
 ------------------------
 ```
 
-Now it looks like a square. But that was a lot of work and it actually looks very blunt... Let's introduce the color rectangle and squares that we can draw in the terminal. To do that we are going to need to import the pygamelib.assets.graphics module.
+Now it looks like a square. But that was a lot of work and it actually looks very blunt... Let's introduce the color rectangle and squares that we can draw in the terminal. To do that we are going to need to import the `pygamelib.assets.graphics` module.
 
 The `graphics` module is an asset bundled with the library that allows for a common set of unicode characters to be used in the library easily (i.e: without knowing their codes...).
 
