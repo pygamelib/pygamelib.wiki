@@ -234,7 +234,23 @@ A Board object will only accept board items. Trying to place anything else will 
 
 Fortunately, the `pygamelib.board_items` module is full of board items already ready for you to use. Let's start by adding some walls.
 
-add some walls
+We will represent walls with blue squares and we will use `pygamelib.board_items.Wall`. Board items have some properties that can be configurable:
+
+ * Can the item move?
+ * Is it overlappable, i.e: can another item go over it?
+ * Is it restorable? i.e: if the item is overlappable and overlapped, when the overlapping item leaves the cell, shall we put the previous item back in place or put an empty item ([BoardItemVoid](https://pygamelib.readthedocs.io/en/latest/board_items.html#pygamelib.board_items.BoardItemVoid)).
+ * Is it pickable? i.e: can a [Character](https://pygamelib.readthedocs.io/en/latest/board_items.html#pygamelib.board_items.Character) pick the item up and put it into its inventory?
+
+You will rarely use `pygamelib.board_items.BoardItem` directly. The `board_items` module provides a lot of pre-configured items. For example, [Wall](https://pygamelib.readthedocs.io/en/latest/board_items.html#pygamelib.board_items.Wall) is an [Immovable](https://pygamelib.readthedocs.io/en/latest/board_items.html#pygamelib.board_items.Immovable) item that is not overlappable, not pickable and not restorable. These notions will become clearer over time. But you can intuitively infer that an object that represent a wall, is not able to move (it's a wall after all), cannot be walked over (not in a 2D environment without depth at least) and therefor does not require to be restored after being walked over.
+
+The appearance of all items can be modified through the `model` attribute (or the `sprixel` attribute but we'll see that later).
+
+So, let's place our blue squared wall on the Board:
+```python
+>>> new_board.place_item( board_items.Wall(model=graphics.BLUE_SQUARE), 0, 5)
+>>> new_board.display()
+```
+![Square Board 2](img/getting-started-board-02.png "New board and a wall")
 
 add a player
 
@@ -247,6 +263,16 @@ show an example of overlappable item
 ### Final words
 
 Please note that very quickly you will switch from editing your Boards by hand to using the pgl-editor. However, the editor cannot do everything for you and particularly it is not taking care of any game logic. You will need to do that yourself. Therefor you need to know how to interact with a Board to be able to do that.
+
+In that tutorial we went through the basics of the [Board](https://pygamelib.readthedocs.io/en/latest/engine.html#pygamelib.engine.Board) object, however this is far from being the extend of the [Board](https://pygamelib.readthedocs.io/en/latest/engine.html#pygamelib.engine.Board) capabilities. Particularly in term of graphics, the pygamelib can do much much better like that:
+
+![Advanced board](img/getting-started-board-adv-gfx.png "An advanced board")
+
+In that board, sprites are converted from a famous game ([Among Us](https://innersloth.com/gameAmongUs.php)) for example (files are not available on the repository).
+
+![Advanced board (GIF)](img/getting-started-board-adv.gif "An advanced board animated")
+
+I'm not good with GIF...
 
 ## Documentation & Help
 
