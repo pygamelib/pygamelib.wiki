@@ -20,6 +20,7 @@ These tutorials aims at honing freshly acquired coding skills through the pygame
 ### Intermediate
 Here we are taking it up a notch: game logic and more advanced mechanisms.
 
+ - [Create a Pygamelib font](Font-creation)
 
 ### Advanced
 In this section we have the more advanced tutorials. Taking on problems like implementing gravity or more complex game mechanics.
