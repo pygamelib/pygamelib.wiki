@@ -23,7 +23,6 @@ Here we are taking it up a notch: game logic and more advanced mechanisms.
 
 1. [Howto: Create a Font](Howto-Create-A-Font)
 
-
 ### Advanced
 In this section we have the more advanced tutorials. Taking on problems like implementing gravity or more complex game mechanics.
 
