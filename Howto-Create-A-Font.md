@@ -1,1 +1,88 @@
 :construction: **This is a work in progress!** :construction:
+
+# Howto: Create a font for the pygamelib
+
+## What is a font in the pygamelib?
+
+A font is actually pretty simple: it is a collection of [sprites](https://pygamelib.readthedocs.io/en/master/pygamelib.gfx.core.Sprite.html)
+that each represent a character of the alphabet. 
+
+Add to that a configuration file and you have a font. Quite straightforward!
+
+## Structure of a font package
+
+Fonts that are packaged with the pygamelib are located in `pygamelib/assets/fonts/`.
+
+Let's assume a font named `DemoFont`, it will be located at `pygamelib/assets/fonts/DemoFont`.
+
+The font itself needs to be a Python package, its structure is (assuming the name `DemoFont`):
+
+```bash
+DemoFont/
+    |
+    |-- __init__.py
+    |
+    |-- config.json
+    |
+    |-- glyphs.spr
+```
+
+Let's explain these files:
+
+ - The `__init__.py` file just need to be here to declare a python package, it can be empty.
+ - The `config.json` file is a small configuration file that gives a couple basic information to the [Font](https://pygamelib.readthedocs.io/en/master/pygamelib.gfx.core.Font.html) class.
+ - The `glyphs.spr` is the "pièce de résistance", it is a JSON file loadable by the [SpriteCollection](https://pygamelib.readthedocs.io/en/master/pygamelib.gfx.core.SpriteCollection.html) class. It contains all the glyphs of a font. A glyph can be a single letter or more, there is no software limit to the glyph identifier (maybe the size of a Python dict key).
+
+The [Font](https://pygamelib.readthedocs.io/en/master/pygamelib.gfx.core.Font.html) class will access and return the glyphs using the identifiers.
+
+For example:
+
+```python
+# Create a Font object and instantiate it with the 8bits font data.
+font_8bits = Font('8bits')
+# Create a Text object that uses the 8bits font
+text = Text('Test text', font=font_8bits)
+# Now print the text, formatted with the font (if you simply print(text) the terminal font is used).
+text.print_formatted()
+```
+The code above will produce the following output:
+![Text with font example](img/font_8bits_test_text.png "Text with font example")
+
+While rendering this text, the [Text](https://pygamelib.readthedocs.io/en/master/pygamelib.base.Text.html) class will use
+the `Font.glyph()` method to get the correct sprite to display. In the example, it will start with `Font.glyph("T")`, then
+`Font.glyph("e")` and so on and so forth.
+
+All font **MUST** have a glyph named `default`. Whatever the language, whatever the type or any possible reason that you could have to create a custom font.
+If a font does not have the `default` glyph, the program using it will crash at the first unknown glyph requested.
+
+Fortunately, it's very easy to choose an existing glyph as the `default` glyph.
+
+## The configuration file
+
+The configuration file is very simple and minimalist. Here is an example for our `DemoFont`:
+
+```json
+{
+    "scalable": false,
+    "monospace": true,
+    "colorable": true,
+    "height": 4,
+    "horizontal_spacing": 1,
+    "vertical_spacing": 1,
+    "fg_color": {
+        "red": 255,
+        "green": 255,
+        "blue": 255
+    },
+    "bg_color": null,
+    "glyphs_map": {}
+}
+```
+
+All of the options are declarative. It means that it declare something about the font. There's no magic behind (except for the colors, but we'll talk about it).
+
+The options of the configuration file must all be present, and they are as follow:
+
+ - **scalable**: declare that the font can be scaled, i.e: it is safe to use `Font.glyph("a").scale(1.5)`, the font will correctly display for values between 0.5 and 2.0. The terminal makes it difficult to garantee, so it is advised to set this value to `False`. It does not prevent the user to try to scale the font, but they have been warned.
+ - **monospace**: declare that the font is monospace, i.e: all glyphs have the same width.
+ - **colorable**: declare to the user that the font can be safely colored, i.e: `Text.bg_color` and `Text.fg_color` can safely be used.
