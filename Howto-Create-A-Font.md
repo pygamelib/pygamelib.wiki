@@ -19,12 +19,12 @@ The font itself needs to be a Python package, its structure is (assuming the nam
 
 ```bash
 DemoFont/
-    |
-    |-- __init__.py
-    |
-    |-- config.json
-    |
-    |-- glyphs.spr
+    ┃
+    ┣╸ __init__.py
+    ┃
+    ┣╸ config.json
+    ┃
+    ┣╸ glyphs.spr
 ```
 
 Let's explain these files:
