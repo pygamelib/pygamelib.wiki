@@ -130,7 +130,7 @@ Now let's display the characteristics of that board:
 [10, 10]
 >>> 
 ```
-As you can see the board is 10 cells by 10 cells (a square) but it is not really displaying like a square. It displays like a rectangle. and that is because of what we highlighted earlier (width being half of the height). We can change that when we construct the board.
+As you can see the board is 10 cells by 10 cells (a square) but it is not really displaying like a square. It displays like a rectangle. and that is because of what we highlighted earlier (characters' width being half of their height). We can change that when we construct the board.
 
 When we created the Board object, we called the constructor without any parameters, but it can actually take a lot of parameters to customize the board to your needs.
 

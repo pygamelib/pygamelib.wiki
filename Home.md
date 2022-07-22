@@ -15,11 +15,13 @@ These tutorials aims at honing freshly acquired coding skills through the pygame
  1. [Installation and getting ready to code](https://github.com/arnauddupuis/pygamelib/wiki/Getting-started-installation)
  2. [The board](Getting-started-Board)
  3. [The Game object](Getting-started-Game)
+ 4. [Actionable items](Actionable-Items)
 
 
 ### Intermediate
 Here we are taking it up a notch: game logic and more advanced mechanisms.
 
+1. [Howto: Create a Font](Howto-Create-A-Font)
 
 ### Advanced
 In this section we have the more advanced tutorials. Taking on problems like implementing gravity or more complex game mechanics.
