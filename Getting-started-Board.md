@@ -1,5 +1,16 @@
 :construction: **This is a work in progress!** :construction:
 
+- [Getting started: the Board](#getting-started-the-board)
+  - [Requirements](#requirements)
+  - [Introduction](#introduction)
+  - [Board's feature](#boards-feature)
+  - [How-to and code along](#how-to-and-code-along)
+    - [Create and display the default Board](#create-and-display-the-default-board)
+    - [Add items to the board](#add-items-to-the-board)
+    - [Final words](#final-words)
+  - [Documentation & Help](#documentation--help)
+  - [Next](#next)
+
 # Getting started: the Board
 
 ## Requirements
@@ -44,7 +55,7 @@ We will start by editing a board by hand but you should probably know that the p
 
 First, you can test the code that we are writing here either with the interactive interpreter or by writing this code in a text file.
 
-If you save your code in a file, you need to move to the directory of the file (`cd <directory>`) and then invoke python to run your scritp:
+If you save your code in a file, you need to move to the directory of the file (`cd <directory>`) and then invoke python to run your script:
 
 ```bash
 > python my_script.py
