@@ -7,6 +7,9 @@
   - [Generic concepts](#generic-concepts)
   - [Coding with actionables](#coding-with-actionables)
     - [Actionable](#actionable)
+      - [Base Portal](#base-portal)
+      - [Saving positions](#saving-positions)
+      - [Permissions](#permissions)
     - [GenericActionableStructure](#genericactionablestructure)
     - [ActionableTile](#actionabletile)
   - [Documentation & Help](#documentation--help)
@@ -75,6 +78,8 @@ Now let's see some code!
 ## Coding with actionables
 
 ### Actionable
+
+#### Base Portal
 
 As we talked about earlier, `Actionable` is the base class of all this system. But in reality, you will rarely use it directly. Its main use is to be subclassed for specific purpose.
 
@@ -198,7 +203,100 @@ if __name__ == "__main__":
 ```
 
 The result looks like that:
+
 ![Actionable example 01 (GIF)](img/actionable-example-01.gif "Actionable example 01")
+
+#### Saving positions
+
+But there's an issue: we always teleport the player to the top left corner. Depending on your game mechanic it can be an issue, so let's slightly change our callback to remember the last position of the player on each board.
+
+This is done by simply using the `player_starting _position` property of the board object. It's just one line of code to add:
+
+```python
+game.current_board().player_starting_position = game.player.pos
+```
+
+The `change_level_callback` function should now be:
+
+```python
+def change_level_callback(action_parameters):
+    # We set the game object as the first extra_param, so let's get it back
+    game = action_parameters[0]
+    # Let's remember where the player was before changing level
+    game.current_board().player_starting_position = game.player.pos
+    # Now we just oscillate between two levels
+    if game.current_level == 1:
+        game.change_level(2)
+    else:
+        game.change_level(1)
+
+    # Once, the level is changed, we need to update the screen
+    game.screen.delete(0, 0)
+    game.screen.place(game.current_board(), 0, 0)
+
+```
+
+And voilà:
+
+![Actionable example 02 (GIF)](img/actionable-example-02.gif "Actionable example 02")
+
+#### Permissions
+
+Now let's explore the permission system by adding a NPC to the game.
+
+First, by default, the permission on the `Actionable` is to interact only with a `Player` object. Let's check that.
+
+Adding an  NPC is fairly easy:
+
+```python
+# Let's add an NPC represented by a purple "N"
+npc = board_items.NPC(sprixel=core.Sprixel("N", fg_color=core.Color(255, 255, 0)))
+# We will place the NPC on the right and it will move to the left.
+npc.actuator = actuators.UnidirectionalActuator(direction=constants.RIGHT)
+game.add_npc(1, npc, 2, 19)
+```
+
+The result is an NPC that starts on the right of the board and moves to the left towards the `Actionable`.
+
+![Actionable example 03 (GIF)](img/actionable-example-03.gif "Actionable example 03")
+
+And then the NPC is blocked by the `Actionable` and cannot move further. It is not interacting with the `Actionable` because the default permission is `constants.PLAYER_AUTHORIZED`.
+
+The `Actionable` object can take a `perm` parameter that can take one of the following constant (from `pygamelib.constants`):
+
+ - PLAYER_AUTHORIZED
+ - NPC_AUTHORIZED
+ - ALL_CHARACTERS_AUTHORIZED
+ - ALL_PLAYABLE_AUTHORIZED
+ - ALL_MOVABLE_AUTHORIZED
+ - NONE_AUTHORIZED
+
+Setting the right permission will allow the NPC to use the actionable object:
+
+```python
+# The only thing remaining is to set up the Actionable objects.
+    a1 = board_items.Actionable(
+        # The actionable will be a black "A"
+        sprixel=core.Sprixel("A", fg_color=core.Color(0, 0, 0)),
+        # The callback action will be the change_level_callback function
+        action=change_level_callback,
+        # The action_parameters will be the game object
+        action_parameters=[game],
+        # Set the permission so the Player and NPC can use the Actionable
+        perm=constants.ALL_CHARACTERS_AUTHORIZED,
+    )
+```
+
+And the result will be:
+
+![Actionable example 04 (GIF)](img/actionable-example-04.gif "Actionable example 04")
+
+The permissions can be set dynamically, for example with:
+
+```python
+a1.perm = constants.PLAYER_AUTHORIZED
+```
+
 
 ### GenericActionableStructure
 
