@@ -3,7 +3,7 @@
 With version 1.2.0 the library was renamed and refactored. This obviously introduces a slew of breaking changes.
 However, since the objects API remains 99% compatible it is fairly simple to migrate to v. 1.2.0.
 
-# Breaking changes
+# "Soft" Breaking changes
 
 Theses are breaking changes but really it is mainly just a matter of renaming the imports and use the correct sub modules.
 
