@@ -66,7 +66,7 @@ A couple simple examples are:
 
 A more convoluted example could be:
 
-  If you have a companion system and some pickable items should go to their inventory and not the player's one. Instead of instantiating a [Treasure](https://pygamelib.readthedocs.io/en/latest/pygamelib.board_items.Treasure.html), you use an `Actionable` to trigger the correct actions (the engine does not support these use cases by default). In that case, the item to put in the companion inventory will be store in the `Actionable.extra_parameters` list.
+  If you have a companion system and some pickable items should go to their inventory and not the player's one. Instead of instantiating a [Treasure](https://pygamelib.readthedocs.io/en/latest/pygamelib.board_items.Treasure.html), you use an `Actionable` to trigger the correct actions (the engine does not support these use cases by default). In that case, the item to put in the companion inventory will be store in the `Actionable.action_parameters` list.
 
 In any case it is a simple but versatile system.
 
@@ -95,7 +95,7 @@ from pygamelib.gfx import core
 
 # Here is our callback
 def change_level_callback(action_parameters):
-    # We set the game object as the first extra_param, so let's get it back
+    # We set the game object as the first action_parameters, so let's get it back
     game = action_parameters[0]
     # Now we just oscillate between two levels
     if game.current_level == 1:
@@ -136,7 +136,7 @@ if __name__ == "__main__":
     game = engine.Game(
         # MODE_RT tells the game to run in real time.
         mode=constants.MODE_RT,
-        # The player will be a cyan "@"
+        # The player will be a red "@"
         player=board_items.Player(
             sprixel=core.Sprixel("@", fg_color=core.Color(255, 0, 0))
         ),
@@ -161,7 +161,7 @@ if __name__ == "__main__":
         ),
     )
 
-    # Now we add the boards to the game.
+    # Now we add the boards to the game. One board per level.
     game.add_board(1, b1)
     game.add_board(2, b2)
 
@@ -191,8 +191,6 @@ if __name__ == "__main__":
     )
     # We add the actionable to the board at row 9 and column 2
     b2.place_item(a2, 9, 2)
-
-    # Now we create our actionable.
 
     # Place the board on screen (the Game object automatically creates a screen of the
     # size of the terminal). You can create your own screen if you want.
@@ -253,7 +251,7 @@ Adding an  NPC is fairly easy:
 # Let's add an NPC represented by a yellow "N"
 npc = board_items.NPC(sprixel=core.Sprixel("N", fg_color=core.Color(255, 255, 0)))
 # We will place the NPC on the right and it will move to the left.
-npc.actuator = actuators.UnidirectionalActuator(direction=constants.RIGHT)
+npc.actuator = actuators.UnidirectionalActuator(direction=constants.LEFT)
 game.add_npc(1, npc, 2, 19)
 ```
 
@@ -719,7 +717,7 @@ if __name__ == "__main__":
 
 ## Conclusion
 
-The `Actionable` system is very versatile and allow for a wide variety of usage. From items that do something immediately (damage, heal, change visual, turn on a mechanism) to portals and many more, the possibilities are really wide.
+The `Actionable` system is very versatile and allow for a wide variety of usage. From items that do something immediately (damage, heal, change visual, turn on a mechanism) to destructible environments or portals and many more, the possibilities are really wide.
 
 A benefit of that system is that you can write callback functions for all your specific needs. This is much more efficient (therefor a lot faster) than having a huge handling function with a lot of ifs. This is because a callback is only executed on purpose.
 
