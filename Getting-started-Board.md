@@ -7,6 +7,10 @@
   - [How-to and code along](#how-to-and-code-along)
     - [Create and display the default Board](#create-and-display-the-default-board)
     - [Add items to the board](#add-items-to-the-board)
+    - [Add movable items on the board](#add-movable-items-on-the-board)
+    - [Overlappable](#overlappable)
+    - [Movable objects](#movable-objects)
+    - [Some useful methods](#some-useful-methods)
     - [Final words](#final-words)
   - [Documentation & Help](#documentation--help)
   - [Next](#next)
@@ -263,15 +267,144 @@ So, let's place our blue squared wall on the Board:
 ```
 ![Square Board 2](img/getting-started-board-02.png "New board and a wall")
 
-add a player
 
-move the player
+### Add movable items on the board
 
-show that the player cannot go through the walls
+This is all fine, but it won't be much of a game without things that moves (enemies, NPC or, player). Let's add a player now. Our player will be represented by an "@-" character:
 
-show an example of overlappable item
+```python
+>>> new_board.place_item( board_items.Player(model="@-"), 2, 2)
+>>> new_board.display()
+```
+
+And without too much surprise, we can now see the player on the Board:
+![Square Board 3](img/getting-started-board-03.png "Board with a player")
+
+But here you can see an issue: the player does not have a background color so it is looking a bit our of place here as its background does not integrate with the board's background. To solve that issue we use "sprixels".
+
+Briefly, a sprixel is an abstraction of a cell on the terminal. It has a model a foreground color and a background color. It is a lot more practical to manipulate than the standard ANSI sequences.
+
+First, let's import the correct module in our interactive python terminal:
+
+```python
+from pygamelib.gfx import core
+```
+
+Then let's retrieve our player and change its representation:
+
+```python
+# This return the item at position 2,2
+>>> player = new_board.item(2,2)
+# Now let's create a sprixel with the same model but a different background color.
+>>> player.sprixel = core.Sprixel("@-", bg_color=core.Color(40,44,52), is_bg_transparent=True)
+>>> new_board.display()
+```
+
+![Square Board 4](img/getting-started-board-04.png "Board with a player")
+
+There's 2 important point here:
+
+1. `Board.item(row, column)` returns the item in the cell at row,column. As it is a reference, you can modify the object and the board will display accordingly to your changes.
+2. We use a [core.Sprixel](https://pygamelib.readthedocs.io/en/latest/pygamelib.gfx.core.Sprixel.html) to represent the player and specify its background color to blend in the board. But we also set the `is_bg_transparent` flag to `True`. This means that our player's background color is going to adapt depending on the color under it.
+
+### Overlappable
+
+To illustrate this, let's talk about `overlappable` board items. An item has a couple of properties that alters its behavior on the map:
+
+* **overlappable**: can the item be overlapped by another item (typically a door is overlappable but not a wall).
+* **restorable**: if the item is overlappable, should it still be on the board when the overlapping item leaves the cell? Typically, a door should be restorable but a pickable treasure should not.
+* **pickable**: can the item be picked up and put into an inventory? If a [Player](https://pygamelib.readthedocs.io/en/latest/pygamelib.board_items.Player.html) item is moved over a pickable objet, and has an [Inventory](https://pygamelib.readthedocs.io/en/latest/pygamelib.engine.Inventory.html), the Board will automatically put it into the player's inventory.
+
+So, `overlappable` is a property of an item, that allows it to be overlapped by another item.
+
+The pygamelib already has a couple of items ready to use for a specific purpose. In this case let's have a look at the [Door](https://pygamelib.readthedocs.io/en/latest/pygamelib.board_items.Door.html) item. A door item is a `BoardItem` that is already configured to be:
+
+* [Immovable](https://pygamelib.readthedocs.io/en/latest/pygamelib.board_items.Immovable.html): well, it cannot be [moved](https://pygamelib.readthedocs.io/en/latest/pygamelib.engine.Board.html#pygamelib.engine.Board.move) after being placed.
+* It is `overlappable`.
+* It is `restorable`.
+* It is non `pickable`.
+
+Let's create a Door and represent it as a red square (I promise we'll do better graphics later):
+
+```python
+>>> new_board.place_item(board_items.Door(sprixel=core.Sprixel(" ",bg_color=core.Color(255,0,0))),2,3)
+>>> new_board.display()
+```
+
+![Square Board 5](img/getting-started-board-05.png "Board with a player and a red door")
+
+Now we have a red door in front of our player, let's see what happen when we move the player.
+
+### Movable objects
+
+Obviously, items can be moved on a Board. However not *every* item can be moved around. Only items that inherits from [Movable](https://pygamelib.readthedocs.io/en/latest/pygamelib.board_items.Movable.html) can be moved by a [Board](https://pygamelib.readthedocs.io/en/latest/pygamelib.engine.Board.html). Now let's be very clear: nothing prevents you from deleting an item on the board and placing it somewhere else. Even if it's not a `Movable`. However, to use the [Board.move()](https://pygamelib.readthedocs.io/en/latest/pygamelib.engine.Board.html#pygamelib.engine.Board.move) method, the item that you are trying to move **must** be a `Movable` item.
+
+The `move()` method does a lot more than just deleting and placing an item on the board. It checks for walls or board's borders, check the properties of an item and treat it accordingly (put pickable items into an inventory for example), etc.
+
+This method takes 2 mandatory parameters and 1 optional. The 2 mandatory ones are:
+
+1. an item to move.
+2. a direction to move the item.
+
+The optional is the number of steps to move in the given direction.
+
+Let's talk a bit about directions, they can be of 2 types:
+
+1. A direction constant from the [constants](https://pygamelib.readthedocs.io/en/latest/constants.html) module (LEFT, RIGHT, UP, etc.).
+2. A [2D vector](https://pygamelib.readthedocs.io/en/latest/pygamelib.base.Vector2D.html). In that case the step parameter is ignored.
+
+Now to the code, we first need to import `constants` and then move the player:
+
+```python
+>>> from pygamelib import constants
+>>> new_board.move(player,constants.RIGHT)
+>>> new_board.display()
+```
+
+![Square Board 6](img/getting-started-board-06.png "Board with a player over a red door")
+
+And voilà! The player is moved on the cell to the right, over the red door and his background color is automatically adjusted to match the background color of the overlapped item.
+
+To finish, let's build a line of wall and try to move our player across that line:
+
+```python
+>>> for row in range(1,5):
+...     new_board.place_item( board_items.Wall(model=graphics.BLUE_SQUARE), row, 5)
+... 
+>>> new_board.display()
+```
+
+This gives us the following modifications:
+
+![Square Board 7](img/getting-started-board-07.png "Board with a player over a red door")
+
+The blue squares are walls. There's only one free cell between the door and the wall, let's try to move the player across the wall:
+
+```python
+>>> for _ in range(5):
+...     new_board.move(player,constants.RIGHT)
+... 
+>>> new_board.display()
+```
+
+In this code we are trying to move the player 5 times to the right. But, when we look at the board the player is blocked by the wall. The `move()` method prevents the player from crossing the wall.
+
+![Square Board 8](img/getting-started-board-08.png "Board with a player blocked against the wall")
+
+### Some useful methods
+
+Here is a small list of useful method from the Board object:
+
+* `get_movables`/`get_immovable`: Return the list of all movable or immovable items. It is automatically updated for you.
+* `place_item`: place an item on the board.
+* `remove_item`: remove an item from the board.
+* `neighbors`: return all the neighbors of an item in a given radius.
+* `item`: return the item at a given coordinate.
+* `move`: move a movable item in the given direction.
 
 ### Final words
+
+This tutorial went in quite a lot of details through a simple example. Hopefully you now understand the `Board` for what it is: a 2D plane to place and manage items. It has a lot of pre-built logic that helps you write you game more quickly and focus on the gameplay instead of the mechanic.
 
 Please note that very quickly you will switch from editing your Boards by hand to using the pgl-editor. However, the editor cannot do everything for you and particularly it is not taking care of any game logic. You will need to do that yourself. Therefor you need to know how to interact with a Board to be able to do that.
 
