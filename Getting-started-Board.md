@@ -1,4 +1,3 @@
-:construction: **This is a work in progress!** :construction:
 
 - [Getting started: the Board](#getting-started-the-board)
   - [Requirements](#requirements)
@@ -19,9 +18,9 @@
 
 ## Requirements
 
-The pygamelib must be installed on your computer.
+The pygamelib must be installed on your computer. This tutorial apply to version 1.2.990 and above (1.3+).
 
-You need to know how to execute a python program or to 
+You need to know how to execute a python program and/or to start the interactive Python terminal.
 
 ## Introduction
 
@@ -353,7 +352,7 @@ Let's talk a bit about directions, they can be of 2 types:
 1. A direction constant from the [constants](https://pygamelib.readthedocs.io/en/latest/constants.html) module (LEFT, RIGHT, UP, etc.).
 2. A [2D vector](https://pygamelib.readthedocs.io/en/latest/pygamelib.base.Vector2D.html). In that case the step parameter is ignored.
 
-Now to the code, we first need to import `constants` and then move the player:
+Now to the code, we first need to import `constants` and then move the player (if `step` is omitted, the default value is 1):
 
 ```python
 >>> from pygamelib import constants
