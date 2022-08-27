@@ -4,13 +4,15 @@
   - [Requirements](#requirements)
   - [Introduction](#introduction)
   - [Object instantiation: to Singleton or not Singleton](#object-instantiation-to-singleton-or-not-singleton)
-    - [Object instantiation](#object-instantiation)
     - [Without using the singleton pattern](#without-using-the-singleton-pattern)
     - [Using the singleton pattern](#using-the-singleton-pattern)
     - [In all cases](#in-all-cases)
   - [User update (and paused update)](#user-update-and-paused-update)
-  - [Screen management](#screen-management)
+    - [The basics](#the-basics)
+    - [Managing the PAUSE state](#managing-the-pause-state)
+    - [More controls](#more-controls)
   - [Game cycle management](#game-cycle-management)
+  - [Screen management](#screen-management)
   - [Real time or turn by turn](#real-time-or-turn-by-turn)
   - [Input lag](#input-lag)
   - [Partial display](#partial-display)
@@ -25,6 +27,8 @@
 The pygamelib must be installed on your computer. This tutorial apply to version 1.2.990 and above (1.3+).
 
 You need to know how to execute a python program and/or to start the interactive Python terminal.
+
+It is strongly advised that you read the [introduction to the Board object](Getting-started-Board.md) before reading that tutorial.
 
 ## Introduction
 
@@ -54,7 +58,7 @@ This function is called each frame by the game object. Its prototype is:
 
 ```python
 def my_update_function(my_game: pygamelib.engine.Game, input_key: blessed.keyboard.Keystroke, delta_time: float) -> None:
-  # Do something useful
+  # Do something useful, like for example:
   if input_key == 'Q':
     my_game.stop()
 ```
@@ -65,7 +69,7 @@ Let's dig into the details of the Game object.
 
 ## Object instantiation: to Singleton or not Singleton
 
-The first thing to know about the Game object is that you have to possibility to use it as a `singleton`. What is that? It is what is called a `design pattern` that solves a specific issue. A design pattern, is (roughly) an algorithm that as been established by other researchers/programers before you and that are a widely accepted solution to a specific problem.
+The first thing to know about the Game object is that you have to possibility to use it as a `singleton`. What is that? It is what is called a `design pattern` that solves a specific issue. A design pattern, is (roughly) an algorithm that as been established by other researchers/programers before you and that is a widely accepted solution to a specific problem.
 
 In the case of the `Singleton` the problem is to always access a single instance of an object. It is practical in the context of a game: this way you always refer to the same game management instance.
 
@@ -73,7 +77,6 @@ You should know that the singleton pattern is somewhat contentious. Some people 
 
 The pygamelib does not take sides in that debate! You can instantiate a `Game` object "regularly" or use a singleton pattern. Let's see how.
 
-### Object instantiation
   
 ### Without using the singleton pattern
 
@@ -135,6 +138,8 @@ In all cases the Game object takes care of a couple of things for you:
  * etc.
 
 ## User update (and paused update)
+
+### The basics
 
 Now let's see how the the update function works and how you can use it in your game or application.
 
@@ -222,11 +227,282 @@ def welcome_screen(game: engine.Game, inkey, dt: float):
 
 This method of dynamically changing the `Game.user_update` function saves us from a big `if ... elif ... else ...` in the update function. That condition, called 30, 60 or even more times per second would hit the performances of your game with no real functional benefit or reason.
 
-## Screen management
+Speaking of performances, let's slightly modify our script to measure the processing time that was added by the pygamelib:
+
+```python
+from pygamelib.engine import Game
+from pygamelib import constants
+import time
+
+
+def my_update_function(game: Game, input_key, delta_time):
+    game.count += delta_time
+    game.screen.place(
+        f"Total time: {game.count}", game.screen.vcenter, game.screen.hcenter
+    )
+    game.screen.update()
+    if game.count > 10:
+        game.stop()
+
+
+def my_update_function_when_paused(game, input_key, delta_time):
+    pass
+
+
+if __name__ == "__main__":
+
+    mygame = Game.instance(
+        name="A very good game",
+        user_update=my_update_function,
+        user_update_paused=my_update_function_when_paused,
+        mode=constants.MODE_RT,
+        player=None,
+    )
+    setattr(mygame, "count", 0)
+    start = time.time()
+    mygame.run()
+    print(f"Accumulated time: {mygame.count}")
+    print(f"Total time really elapsed: {time.time() - start}")
+
+```
+
+The results are obviously depending on everyone's computer but here are the results that I obtain:
+```bash
+Accumulated time: 10.01921534538269
+Total time really elapsed: 10.029518627998186
+```
+
+The pygamelib added 0.01 second to the whole and this is going to scale linearly with one constructors parameter: `input_lag`. I made a test with a 100 seconds and the results are:
+
+```bash
+Accumulated time: 100.00791239738464
+Total time really elapsed: 100.01923766499385
+```
+
+Again the added time is just a little more than 0.01 seconds. This is because, the `Game` constructor takes a parameter called `input_lag` that tells the `blessed` module how long it has to wait to return a keyboard input. And the default value for that parameter is 0.01. The difference is the time waited to get an input for the first frame, as there is no time elapsed yet.
+
+### Managing the PAUSE state
+
+Now let's improve that script by putting some code into the `my_update_function_when_paused` function:
+
+```python
+# First the imports
+from pygamelib.engine import Game
+from pygamelib import constants
+import time
+
+# Then we define a simple update function that adds the elapsed time since the last frame to a timer
+def my_update_function(game: Game, input_key, elapsed_time):
+    # Add elapsed time to timer
+    game.timer += elapsed_time
+    # Place a string at the center of the terminal.
+    game.screen.place(
+        f"Total time: {game.timer}", game.screen.vcenter, game.screen.hcenter
+    )
+    # Now let's process the inputs.
+    # if the user press the p key
+    if input_key == "p":
+        # We add a little PAUSE message to the screen
+        game.screen.place("PAUSE", game.screen.vcenter + 1, game.screen.hcenter)
+        # And we set the game state to pause.
+        game.pause()
+    # Update the screen
+    game.screen.update()
+    # if timer is over 10 we exit the program.
+    if game.timer > 10:
+        game.stop()
+
+
+# This is the pause update function.
+def my_update_function_when_paused(game: Game, input_key, elapsed_time):
+    # In pause we do nothing aside from updating the screen and processing events.
+    # if the user press the p key
+    if input_key == "p":
+        # We delete the PAUSE message
+        game.screen.delete(game.screen.vcenter + 1, game.screen.hcenter)
+        # And we set the game state to RUNNING by using the start() method.
+        # It has the benefit of not taking into account the time elapsed while paused.
+        # If you want to take it into account just use game.state = constants.RUNNING
+        game.start()
+    # Screen.update() is aware of its context and since the screen has not changed
+    # it is not rendering the screen and simply refresh the display.
+    game.screen.update()
+
+
+if __name__ == "__main__":
+    # Create the Game object instance.
+    mygame = Game.instance(
+        name="A very good game",
+        user_update=my_update_function,
+        user_update_paused=my_update_function_when_paused,
+        mode=constants.MODE_RT,  # It will run in real time
+        player=None,  # With no player
+    )
+    # Add an attribute to our game object named "timer", and initialize it at 0
+    setattr(mygame, "timer", 0)
+    # Finally run the game. This trigger the main event loop.
+    # run() will only return after Game.stop() is called.
+    # But this time we had a performance timer using the time module.
+    start = time.perf_counter()
+    mygame.run()
+    # And once the run() method exit, we compare the accumulated time to the time that
+    # really elapsed.
+    print(f"Accumulated time: {mygame.timer}")
+    print(f"Total time really elapsed: {time.perf_counter() - start}")
+```
+
+We added 2 bits in this script, first we are now responding to keyboard events: when the user press the "p" key, we pause the game and add a little message to the screen:
+```python
+    if input_key == "p":
+        # We add a little PAUSE message to the screen
+        game.screen.place("PAUSE", game.screen.vcenter + 1, game.screen.hcenter)
+        # And we set the game state to pause.
+        game.pause()
+```
+
+Then, we wrote some code in the function that handle the pause state of the game:
+```python
+# This is the pause update function.
+def my_update_function_when_paused(game: Game, input_key, elapsed_time):
+    # In pause we do nothing aside from updating the screen and processing events.
+    # if the user press the p key
+    if input_key == "p":
+        # We delete the PAUSE message
+        game.screen.delete(game.screen.vcenter + 1, game.screen.hcenter)
+        # And we set the game state to RUNNING by using the start() method.
+        # It has the benefit of not taking into account the time elapsed while paused.
+        # If you want to take it into account just use game.state = constants.RUNNING
+        game.start()
+    # Screen.update() is aware of its context and since the screen has not changed
+    # it is not rendering the screen and simply refresh the display.
+    game.screen.update()
+```
+
+In which we are not doing much: we also react to the press of the "p" key (in that case we delete the PAUSE message and start the game again) and we update the screen. Please refer to the [Screen management](#screen-management) section to learn more about the screen update cycle.
+
+As you can see the behavior of the `Game.user_update_paused` (in our example's case `my_update_function_when_paused`) function is very similar to the `user_update` one. Except that internally it is not. When paused, the following operations are suspended by the `Game` object (if your game uses `Boards`):
+
+ * NPC actuation.
+ * Movement accumulation.
+ * Projectiles actuation.
+ * Items animations.
+
+None of this is relevant if you don't use `Boards` for your game. Therefor, the only difference in that case is the update function called. It gives you the room to better organize your game.
+
+Once the `start()` method is called, the regular game workflow is resumed and it is `Game.user_update` that is called (in this case `my_update_function`).
+
+Please note that now the time elapsed for real is massively different than the time summed by the update function. It is perfectly normal, the "real" time elapsed account for all the time not just the time spent in the update function.
+
+### More controls
+
+Finally let's see how we can enhance a bit the controls through keyboard hits. The idea is to modify our little script to move the label on screen using different keys.
+
+There is an very important detail that was repeated many times already: the input that is given to the update functions is **not a string** it is a [blessed.keyboard.Keystroke](https://blessed.readthedocs.io/en/latest/api/keyboard.html#blessed.keyboard.Keystroke) object. You should really read the documentation of that object. 
+
+But in substance, it means that it can be compared to a UTF-8 string but has more to it. Let's take an example with our update function `my_update_function(game: Game, input_key: blessed.keyboard.Keystroke, elapsed_time: float)`. The `input_key` variable can be tested in the following ways:
+
+```python
+# We can test if it is a string (i.e: a character key)
+if input_key == "a":
+    pass
+# Or we can test the name of the key, in that case the left arrow key. Please read the blessed Keystroke documentation for a list of key names.
+elif input_key.name == "KEY_LEFT":
+    pass
+# We can also check for the key code directly.
+elif input_key.code == 343:  # ENTER on my system
+    pass
+```
+
+Let's apply that by modifying a bit our `my_update_function` function:
+
+```python
+# Then we define a simple update function that adds the elapsed time since the last frame to a timer
+def my_update_function(game: Game, input_key, elapsed_time):
+    # Add elapsed time to timer
+    game.timer += elapsed_time
+
+    # Now let's process the inputs.
+    # if the user press the p key
+    if input_key == "p":
+        # We add a little PAUSE message to the screen
+        game.screen.place(
+            "PAUSE",
+            game.screen.vcenter + 1 + game.row_offset,
+            game.screen.hcenter + game.column_offset,
+        )
+        # And we set the game state to pause.
+        game.pause()
+    elif input_key == "a" or input_key.name == "KEY_LEFT":
+        game.screen.delete(
+            game.screen.vcenter + game.row_offset,
+            game.screen.hcenter + game.column_offset,
+        )
+        game.column_offset -= 1
+    elif input_key == "d" or input_key.name == "KEY_RIGHT":
+        game.screen.delete(
+            game.screen.vcenter + game.row_offset,
+            game.screen.hcenter + game.column_offset,
+        )
+        game.column_offset += 1
+    elif input_key == "s" or input_key.name == "KEY_DOWN":
+        game.screen.delete(
+            game.screen.vcenter + game.row_offset,
+            game.screen.hcenter + game.column_offset,
+        )
+        game.row_offset += 1
+    elif input_key == "w" or input_key.name == "KEY_UP":
+        game.screen.delete(
+            game.screen.vcenter + game.row_offset,
+            game.screen.hcenter + game.column_offset,
+        )
+        game.row_offset -= 1
+    elif input_key == "Q":
+        game.stop()
+
+    # Place a string at the center of the terminal + the current offset.
+    game.screen.place(
+        f"Total time: {round(game.timer,2)}",
+        game.screen.vcenter + game.row_offset,
+        game.screen.hcenter + game.column_offset,
+    )
+
+    # Update the screen
+    game.screen.update()
+
+```
+
+So what have we done here? Well, we added a couple of `elif` to handle direction keys. We are supporting WASD and arrow keys. And when one of these keys is hit, we change the row or column offset. This offset is then used to change the position of the text on screen. In short: use the keys to move the text on screen.
+
+We also changed the condition to exit the game, now the user needs to press Shift+q to exit.
+
+We are using properties that do not exists in game yet, so we need to add them to the game object (it is obviously not a sustainable approach and we will see a better way of doing this in a moment):
+
+```python
+if __name__ == "__main__":
+    # Create the Game object instance.
+    mygame = Game.instance(
+        name="A very good game",
+        user_update=my_update_function,
+        user_update_paused=my_update_function_when_paused,
+        mode=constants.MODE_RT,  # It will run in real time
+        player=None,  # With no player
+    )
+    # Add an attribute to our game object named "timer", and initialize it at 0
+    setattr(mygame, "timer", 0)
+    setattr(mygame, "row_offset", 0)
+    setattr(mygame, "column_offset", 0)
+    # Finally run the game. This trigger the main event loop.
+    # run() will only return after Game.stop() is called.
+    mygame.run()
+```
+
+This simple example, shows how to handle the inputs in the updates functions. However, the way that we offset the position of the text is not sustainable. You cannot keep adding attributes to the `Game` object. It will become a mess very quickly. The solution in that case will be to use one of the object of the `pygamelib` that is designed for that kind of things: [pygamelib.base.Text](https://pygamelib.readthedocs.io/en/latest/pygamelib.base.Text.html). Please refer to the [Screen management](#screen-management) section where we will discuss that in more details.
 
 ## Game cycle management
 
 start, stop, pause and run
+
+## Screen management
 
 ## Real time or turn by turn
 
