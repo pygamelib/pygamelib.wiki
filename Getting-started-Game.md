@@ -11,8 +11,10 @@
     - [The basics](#the-basics)
     - [Managing the PAUSE state](#managing-the-pause-state)
     - [More controls](#more-controls)
-  - [Game cycle management](#game-cycle-management)
   - [Screen management](#screen-management)
+    - [Introduction to Screen](#introduction-to-screen)
+    - [Managing the screen](#managing-the-screen)
+  - [Game cycle management](#game-cycle-management)
   - [Real time or turn by turn](#real-time-or-turn-by-turn)
   - [Input lag](#input-lag)
   - [Partial display](#partial-display)
@@ -475,7 +477,7 @@ So what have we done here? Well, we added a couple of `elif` to handle direction
 
 We also changed the condition to exit the game, now the user needs to press Shift+q to exit.
 
-We are using properties that do not exists in game yet, so we need to add them to the game object (it is obviously not a sustainable approach and we will see a better way of doing this in a moment):
+We are using properties that do not exists in our game object yet, so we need to add them to the game object (it is obviously not a sustainable approach and we will see a better way of doing this in a moment):
 
 ```python
 if __name__ == "__main__":
@@ -498,11 +500,72 @@ if __name__ == "__main__":
 
 This simple example, shows how to handle the inputs in the updates functions. However, the way that we offset the position of the text is not sustainable. You cannot keep adding attributes to the `Game` object. It will become a mess very quickly. The solution in that case will be to use one of the object of the `pygamelib` that is designed for that kind of things: [pygamelib.base.Text](https://pygamelib.readthedocs.io/en/latest/pygamelib.base.Text.html). Please refer to the [Screen management](#screen-management) section where we will discuss that in more details.
 
+## Screen management
+
+:warning: This tutorial focus exclusively on what we call the **Improved Screen Management** stack. A simplified way of managing elements on the terminal screen. If you want to know more about the **Direct Screen Management** stack please read the [documentation](https://pygamelib.readthedocs.io/en/latest/pygamelib.engine.Screen.html). :warning:
+
+### Introduction to Screen
+
+As we said earlier, when a new instance of the `Game` object is created, it create an instance of the [Screen](https://pygamelib.readthedocs.io/en/latest/pygamelib.engine.Screen.html) object. This object represent an abstraction of the console screen. It is easy to manipulate and manage. The trade of is of course performances. It is a bit slower than writing direct output to the terminal. It is however still fairly fast (60+ FPS easy) and we think that the slightly reduced performances are an acceptable price to pay for the ease of use and the general better quality of life.
+
+When you let the `Game` object create the screen for you, it will create a screen object that has the current's terminal dimensions. If you wish, you can specify the size of the screen, regardless of the actual terminal size.
+
+```python
+myscreen = Screen()  # will have the size of the terminal.
+myscreen = Screen(50, 25)  # will have a width of 50 characters and a height of 25. Regardless of the actual terminal size.
+```
+
+The `Screen` object works, internally, more like a regular graphic screen buffer than a character stream in the terminal. Without getting into details, `Screen` manages 2 numpy buffers. The first one is where you manipulate objects (it only store object references) and the second one is the rendering buffer where the first buffer is rendered before being output to the terminal. If you want to know more about the internals of the `Screen` object please read the [documentation](https://pygamelib.readthedocs.io/en/latest/pygamelib.engine.Screen.html).
+ 
+### Managing the screen
+
+The screen management is very easy and is done in 3 simple steps:
+
+ 1) Organize your objects on screen (place, move, remove, change colors, etc.).
+ 2) Render the screen buffer into the display buffer.
+ 3) Update the terminal with the new display buffer (i.e: display the screen).
+
+In term of code it could look like this:
+
+```python
+# Create a Screen object
+my_screen = Screen()
+# Place a string at row 5 and column 10
+my_screen.place("This is a silly example!", 5, 10)
+my_screen.render()
+my_screen.update()
+```
+
+But in reality you can skip the call to `render()` because `update()` actually check if the buffers have changed and need to be rendered. If it is needed, it calls `render()`. If not, it just display without rendering (better performances).
+
+Calling `render()` twice in a row will not render the screen twice. A modification needs to occur for the screen to be re-rendered. If you absolutely need the screen to be re-rendered against the `pygamelib` better judgement, you can use `force_render()`. It renders unconditionally.
+
+On the surface, that is everything there is to know! But to exploit the `Screen` object completely, you should know a little bit more.
+
+First, let's review the important method of the Screen class:
+
+**Element management:**
+
+ * `place(element, row, column, rendering_pass)`: places the `element` at the given coordinates. The element can be various things, please read the [documentation](https://pygamelib.readthedocs.io/en/latest/pygamelib.engine.Screen.html#pygamelib.engine.Screen.place). The rendering pass parameter is an int that controls when the element is rendered. If you want an element to be rendered on top of another, place it with a higher `rendering_pass`. For example, [dialogs from the ui module](https://pygamelib.readthedocs.io/en/latest/pygamelib.gfx.ui.Dialog.html) are automatically placed on rendering_pass 2.
+ * `get(row, column)`: returns the element at the given position.
+ * `delete(row, column)`: delete the element at the given position.
+
+**Rendering cycle management:**
+
+ * `render()`: Render the display buffer into the frame buffer (if needed).
+ * `update()`: Update the terminal by displaying the content of the frame buffer.
+ * `force_render()`: Force the immediate rendering of the display buffer into the frame buffer, regardless of the state of these buffers (i.e: it re-render even if it's useless).
+ * `force_update()`: Force the immediate rendering and display of the buffers.
+ * `trigger_rendering()`: Trigger the rendering for the next update cycle. This means that the next time `update()` will be called, it will call `render()` before updating the terminal's display.
+
+Please note that the `force_update` and `force_render` method are bypassing any attempt at optimization. If you are not careful in using them, it is likely that you will render the same frame multiple times before displaying it.
+
+This is slightly out of the scope of that introductory tutorial, but `Screen` inherits from [PglBaseObject](https://pygamelib.readthedocs.io/en/latest/pygamelib.base.PglBaseObject.html) and as such, when an element that also inherits from `PglBaseObject` is `place()`d on the screen, the `Screen` object adds itself to the observers of that element. The screen will therefor be notified of any changes in these objects and will trigger the rendering of the screen.
+
 ## Game cycle management
 
 start, stop, pause and run
 
-## Screen management
 
 ## Real time or turn by turn
 
