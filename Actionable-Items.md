@@ -302,8 +302,6 @@ a1.perm = constants.PLAYER_AUTHORIZED
 In substance, the `GenericActionableStructure` is an actionable with a value. This allows for slightly different behavior. Let's see an example.
 
 ```python
-import examples_includes
-
 from pygamelib import engine, constants, board_items
 from pygamelib.gfx import core
 
