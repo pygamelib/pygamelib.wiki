@@ -16,7 +16,7 @@
     - [Managing the screen](#managing-the-screen)
   - [Game cycle management](#game-cycle-management)
   - [Real time or turn by turn](#real-time-or-turn-by-turn)
-  - [Input lag](#input-lag)
+    - [Input lag](#input-lag)
   - [Partial display](#partial-display)
   - [Actuation (NPC, Projectiles) and Animations](#actuation-npc-projectiles-and-animations)
   - [Deprecated features](#deprecated-features)
@@ -189,6 +189,11 @@ if __name__ == "__main__":
     mygame.run()
 ```
 
+The admittedly unimpressive result being:
+
+![Game example (GIF)](img/getting-started-game-01.gif "Example #01.")
+
+
 This little example will start a program full screen (in your terminal) print the accumulation of time for about 10 secondes and exit. When it exit, it restore the state of your terminal.
 
 The logic is done in `my_update_function` where each frame we accumulate the elapsed time and display it on screen. Please refer to the [Screen management](#screen-management) section to learn more about the screen object.
@@ -268,7 +273,7 @@ if __name__ == "__main__":
 
 ```
 
-The results are obviously depending on everyone's computer but here are the results that I obtain:
+The results are:
 ```bash
 Accumulated time: 10.01921534538269
 Total time really elapsed: 10.029518627998186
@@ -352,6 +357,11 @@ if __name__ == "__main__":
     print(f"Accumulated time: {mygame.timer}")
     print(f"Total time really elapsed: {time.perf_counter() - start}")
 ```
+
+Before going on with the explanations, here is what it looks like (when we press "p" the _game_ pause/unpause):
+
+![Game example (GIF)](img/getting-started-game-02.gif "Example #02.")
+
 
 We added 2 bits in this script, first we are now responding to keyboard events: when the user press the "p" key, we pause the game and add a little message to the screen:
 ```python
@@ -498,6 +508,9 @@ if __name__ == "__main__":
     mygame.run()
 ```
 
+Here is the result:
+![Game example (GIF)](img/getting-started-game-03.gif "Example #03.")
+
 This simple example, shows how to handle the inputs in the updates functions. However, the way that we offset the position of the text is not sustainable. You cannot keep adding attributes to the `Game` object. It will become a mess very quickly. The solution in that case will be to use one of the object of the `pygamelib` that is designed for that kind of things: [pygamelib.base.Text](https://pygamelib.readthedocs.io/en/latest/pygamelib.base.Text.html). Please refer to the [Screen management](#screen-management) section where we will discuss that in more details.
 
 ## Screen management
@@ -562,6 +575,136 @@ Please note that the `force_update` and `force_render` method are bypassing any 
 
 This is slightly out of the scope of that introductory tutorial, but `Screen` inherits from [PglBaseObject](https://pygamelib.readthedocs.io/en/latest/pygamelib.base.PglBaseObject.html) and as such, when an element that also inherits from `PglBaseObject` is `place()`d on the screen, the `Screen` object adds itself to the observers of that element. The screen will therefor be notified of any changes in these objects and will trigger the rendering of the screen.
 
+There is something **very** important with `PglBaseObject`: the `screen_row` and `screen_column` properties. These are maintained by the `Screen` object, it always keeps them accurate. As long as a `PglBaseObject` is placed on the screen, these 2 properties will hold the correct screen coordinates. 
+
+To illustrate that, let's change our text moving example. First, here is the code:
+
+```python
+# First the imports
+from pygamelib.engine import Game
+from pygamelib import constants
+from pygamelib.base import Text
+from pygamelib.gfx.core import Color
+from pygamelib import functions
+import time
+
+# Let's define 2 constants colors (red and green)
+RED = Color(255, 0, 0)
+GREEN = Color(0, 255, 0)
+
+
+# Then we define a simple update function that adds the elapsed time since the last frame to a timer and
+# manage some inputs to move the displayed text around.
+def my_update_function(game: Game, input_key, elapsed_time):
+    # Add elapsed time to timer
+    game.timer += elapsed_time
+    game.main_label.text = f"Total time: {round(game.timer, 2)}"
+
+    row_offset = 0
+    column_offset = 0
+
+    # Now let's process the inputs: p for pause arrow/wasd to move test and Shift+q to quit.
+    if input_key == "p":
+        # We now replace the text label's text by pause (therefor, the counter is not visible anymore
+        # while the game is paused)
+        game.main_label.text = "PAUSE"
+        # And we set the game state to pause.
+        game.pause()
+    elif input_key == "a" or input_key.name == "KEY_LEFT":
+        column_offset -= 1
+    elif input_key == "d" or input_key.name == "KEY_RIGHT":
+        column_offset += 1
+    elif input_key == "s" or input_key.name == "KEY_DOWN":
+        row_offset += 1
+    elif input_key == "w" or input_key.name == "KEY_UP":
+        row_offset -= 1
+    elif input_key == "Q":
+        game.stop()
+
+    # Now if any of the offset is not 0 (i.e: the user is trying to move the text)
+    if row_offset != 0 or column_offset != 0:
+        # We delete the text from its previous screen position.
+        # Important: here we are using the screen coordinates of the PglBaseObject that is the Text object.
+        game.screen.delete(
+            game.main_label.screen_row,
+            game.main_label.screen_column,
+        )
+        # Then we use pygamelib.functions.clamp to clamp the position within the screen's boundary.
+        r = functions.clamp(
+            game.main_label.screen_row + row_offset, 0, game.screen.height - 1
+        )
+        c = functions.clamp(
+            game.main_label.screen_column + column_offset, 0, game.screen.width - 1
+        )
+        # We then calculate the distance between the text and the boundaries of the screen.
+        distance = min(c, game.screen.width - c, r, game.screen.height - r)
+        # As well as the maximum distance (when the text is at the center of the screen).
+        max_distance = min(
+            game.screen.hcenter,
+            game.screen.width - game.screen.hcenter,
+            game.screen.vcenter,
+            game.screen.height - game.screen.vcenter,
+        )
+        # Now let's change the text color depending on the distance to the boundaries of the screen.
+        # Green at the center and red at the boundaries (and linearly interpolate between red and green
+        # depending on the distance)
+        game.main_label.fg_color = RED.blend(GREEN, distance / max_distance)
+        game.screen.place(
+            game.main_label,
+            r,
+            c,
+        )
+
+    # Update the screen
+    game.screen.update()
+
+
+# This is the pause update function.
+def my_update_function_when_paused(game: Game, input_key, elapsed_time):
+    # In pause we do nothing aside from updating the screen and processing events.
+    # if the user press the p key
+    if input_key == "p":
+        # We delete the PAUSE message
+        game.main_label.text = f"Total time: {round(game.timer, 2)}"
+        # And we set the game state to RUNNING by using the start() method.
+        # It has the benefit of not taking into account the time elapsed while paused.
+        # If you want to take it into account just use game.state = constants.RUNNING
+        game.start()
+    # Screen.update() is aware of its context and since the screen has not changed
+    # it is not rendering the screen and simply refresh the display.
+    game.screen.update()
+
+
+if __name__ == "__main__":
+    # Create the Game object instance.
+    mygame = Game.instance(
+        name="A very good game",
+        user_update=my_update_function,
+        user_update_paused=my_update_function_when_paused,
+        mode=constants.MODE_RT,  # It will run in real time
+        player=None,  # With no player
+    )
+    # Add an attribute to our game object named "timer", and initialize it at 0
+    setattr(mygame, "timer", 0)
+    # We replace our previous attributes with a text object. Its foreground color is green.
+    # (and we keep only that reference in the Game object)
+    setattr(mygame, "main_label", Text("Total time: 0", GREEN))
+    # We place the text on screen.
+    mygame.screen.place(
+        mygame.main_label,
+        mygame.screen.vcenter,
+        mygame.screen.hcenter,
+    )
+    # Finally run the game. This trigger the main event loop.
+    # run() will only return after Game.stop() is called.
+    mygame.run()
+```
+
+And before going through the important points, here is the result:
+
+![Game example (GIF)](img/getting-started-game-04.gif "Example #04.")
+
+
 ## Game cycle management
 
 start, stop, pause and run
@@ -569,7 +712,7 @@ start, stop, pause and run
 
 ## Real time or turn by turn
 
-## Input lag
+### Input lag
 
 ## Partial display
 
