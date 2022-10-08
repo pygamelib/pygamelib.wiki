@@ -1,4 +1,9 @@
-:construction: **This is a work in progress!** :construction:
+- [Howto: Create a font for the pygamelib](#howto-create-a-font-for-the-pygamelib)
+  - [What is a font in the pygamelib?](#what-is-a-font-in-the-pygamelib)
+  - [Structure of a font package](#structure-of-a-font-package)
+  - [The configuration file](#the-configuration-file)
+  - [Tools to generate fonts](#tools-to-generate-fonts)
+
 
 # Howto: Create a font for the pygamelib
 

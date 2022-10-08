@@ -1,5 +1,3 @@
-:construction: **This is a work in progress!** :construction:
-
 
 - [Actionable items](#actionable-items)
   - [Requirements](#requirements)
