@@ -3,8 +3,13 @@ Welcome to the pygamelib wiki!
 :construction: **This is a work in progress!** :construction:
 
 # Quick links:
-## Migrate from 1.1.1 to 1.2.0+
-In version 1.2.0, some breaking changes were introduced. Please have a look at the [Migration notes](https://github.com/arnauddupuis/pygamelib/wiki/Migrating-from-hac%E2%80%90game%E2%80%90lib-1.1.x-to-pygamelib-1.2.0) for detailed impacts and how to update your code.
+
+## Migration notes
+
+In every versions, some breaking changes might be introduced and some changes may need a bit more explanation than the release notes are giving. Here you can find a list of the migration notes from a version to the next.
+
+ * [1.2.x to 1.3.0](Migration-1.2.x-to-1.3.0)
+ * [1.1.x to 1.2.0](https://github.com/arnauddupuis/pygamelib/wiki/Migrating-from-hac%E2%80%90game%E2%80%90lib-1.1.x-to-pygamelib-1.2.0)
 
 ## Tutorials
 ### Beginners / new programmers
@@ -12,7 +17,7 @@ These tutorials aims at honing freshly acquired coding skills through the pygame
 
 **Getting started:**
 
- 1. [Installation and getting ready to code](https://github.com/arnauddupuis/pygamelib/wiki/Getting-started-installation)
+ 1. [Installation and getting ready to code](Getting-started-installation)
  2. [The board](Getting-started-Board)
  3. [The Game object](Getting-started-Game)
  4. [Actionable items](Actionable-Items)
