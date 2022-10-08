@@ -335,3 +335,8 @@ sprixel=Sprixel(
 
 ## Conclusion
 
+The 1.3.0 version is a massive update, much much bigger than any previous release. Despite that and despite deeply changing a lot of underlying mechanisms there's not that many breaking changes.
+
+It might means that we are slowly converging towards some sort of stability!
+
+Have fun with this release!
