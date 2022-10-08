@@ -528,15 +528,15 @@ myscreen = Screen()  # will have the size of the terminal.
 myscreen = Screen(50, 25)  # will have a width of 50 characters and a height of 25. Regardless of the actual terminal size.
 ```
 
-The `Screen` object works, internally, more like a regular graphic screen buffer than a character stream in the terminal. Without getting into details, `Screen` manages 2 numpy buffers. The first one is where you manipulate objects (it only store object references) and the second one is the rendering buffer where the first buffer is rendered before being output to the terminal. If you want to know more about the internals of the `Screen` object please read the [documentation](https://pygamelib.readthedocs.io/en/latest/pygamelib.engine.Screen.html).
+The `Screen` object works, internally, more like a regular graphic screen buffer than a character stream in the terminal. Without getting into details, `Screen` manages 2 numpy buffers. The first one (display buffer) is where you manipulate objects (it only store object references) and the second one (frame buffer) is the rendering buffer where the first buffer is rendered before being output to the terminal. If you want to know more about the internals of the `Screen` object please read the [documentation](https://pygamelib.readthedocs.io/en/latest/pygamelib.engine.Screen.html).
  
 ### Managing the screen
 
 The screen management is very easy and is done in 3 simple steps:
 
  1) Organize your objects on screen (place, move, remove, change colors, etc.).
- 2) Render the screen buffer into the display buffer.
- 3) Update the terminal with the new display buffer (i.e: display the screen).
+ 2) Render the display buffer into the frame buffer.
+ 3) Update the terminal with the new frame buffer (i.e: display the screen).
 
 In term of code it could look like this:
 
@@ -559,7 +559,7 @@ First, let's review the important method of the Screen class:
 
 **Element management:**
 
- * `place(element, row, column, rendering_pass)`: places the `element` at the given coordinates. The element can be various things, please read the [documentation](https://pygamelib.readthedocs.io/en/latest/pygamelib.engine.Screen.html#pygamelib.engine.Screen.place). The rendering pass parameter is an int that controls when the element is rendered. If you want an element to be rendered on top of another, place it with a higher `rendering_pass`. For example, [dialogs from the ui module](https://pygamelib.readthedocs.io/en/latest/pygamelib.gfx.ui.Dialog.html) are automatically placed on rendering_pass 2.
+ * `place(element, row, column, rendering_pass)`: places the `element` at the given coordinates. The element can be various things, please read the [documentation](https://pygamelib.readthedocs.io/en/latest/pygamelib.engine.Screen.html#pygamelib.engine.Screen.place). The rendering pass parameter is an int that controls when the element is rendered. If you want an element to be rendered on top of another, place it with a higher `rendering_pass`. For example, [dialogs from the ui module](https://pygamelib.readthedocs.io/en/latest/pygamelib.gfx.ui.Dialog.html) are automatically placed on rendering_pass 2. It is **important** to keep in ming that `place()` will **always** trigger the rendering of the screen. So it is a good idea to place stuff on the screen **outside** of your main game loop (so the `Screen` object can try to optimize the rendering cycle).
  * `get(row, column)`: returns the element at the given position.
  * `delete(row, column)`: delete the element at the given position.
 
@@ -704,11 +704,17 @@ And before going through the important points, here is the result:
 
 ![Game example (GIF)](img/getting-started-game-04.gif "Example #04.")
 
+In the previous example, we added 2 attributes to our game object `row_offset` and `column_offset`. It obviously is not a sustainable way of doing things. Maintaining a catalog of objects is one thing, maintaining a catalog of objects coordinate is another one entirely. Particularly since we have no way to guarantee that the object is still at these coordinates.
+
+In this example, we place a `Text` object on screen and forget about its coordinates. It is because most of the pygamelib's objects are inheriting from the [PglBaseObject](https://pygamelib.readthedocs.io/en/latest/pygamelib.base.PglBaseObject.html) class. And all `PglBaseObject` have a `screen_row` and `screen_column` attribute that is automatically maintained by the `Screen` object. So we don't have to manage that ourselves.
+
+That is the reason why we do not have to maintain a specific set of coordinates. 
 
 ## Game cycle management
 
 start, stop, pause and run
 
+should talk about the fact that a level is actually the sum of a board and everything that needs to be managed in it (NPC, Animations, projectiles, etc.)
 
 ## Real time or turn by turn
 
