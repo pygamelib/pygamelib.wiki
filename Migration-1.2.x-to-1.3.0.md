@@ -7,6 +7,7 @@
     - [BoardItem graphic representation](#boarditem-graphic-representation)
     - [Void cells know where they are now](#void-cells-know-where-they-are-now)
     - [Observers/notification system](#observersnotification-system)
+    - [UI module](#ui-module)
   - [Real breaking changes](#real-breaking-changes)
     - [BoardItem.type](#boarditemtype)
     - [Actuators' next_move() no longer returns None](#actuators-next_move-no-longer-returns-none)
@@ -24,7 +25,7 @@ Let's start easy with changes that are not breaking anything (mostly because the
 
 ### Partial display with the new Improved Screen Management stack
 
-When using the new Improved Screen Management stack and partial display at the same time, you now have to set ``Board.partial_display_focus``. It is not breaking anything in existing code but it will not behave as you want is you just ``Screen.place()`` your board (that uses partial display) without setting the `partial_display_focus` to the player first.
+When using the new Improved Screen Management stack and partial display at the same time, you now have to set ``Board.partial_display_focus``. It is not breaking anything in existing code but it will not behave as you want if you just ``Screen.place()`` your board (that uses partial display) without setting the `partial_display_focus` to the player first.
 
 Let's say that your code look something like that:
 
@@ -98,7 +99,7 @@ Finally, it means that the `Player` object can now be overlapped! At long last, 
 
 ### BoardItem graphic representation
 
-There is another significant change of behavior in BoardItem and all of its subclasses: the `model` attribute is not superseded by the `sprixel` attribute.  
+There is another significant change of behavior in BoardItem and all of its subclasses: the `model` attribute is now superseded by the `sprixel` attribute.  
 This means that if both are provided to a board item constructor, the `sprixel` attribute now has priority and `model` will be ignored.
 
 As a matter of fact, the `BoardItem.model` property is an alias to `BoardItem.sprixel.model` now.
@@ -150,13 +151,15 @@ Some restrictions exists. The most significant so far is the fact that the notif
     # The screen will be updated
     screen.update()
 
-    # In that case the screen will also be updated because Text (as all PglBaseObject objects) notify Screen from all it's direct changes.
+    # In that case the screen will also be updated because Text (as all PglBaseObject objects) notify
+    # Screen from all it's direct changes.
     color = text.fg_color
     color.r = 255
     text.fg_color = color
     screen.update()
 
-    # In that case however you have to use Screen.force_update() as the change notification is not passed down (or up) for Color to Text to Screen.
+    # In that case however you have to use Screen.force_update() as the change notification is not
+    # passed down (or up) for Color to Text to Screen.
     text.fg_color.r = 255
     screen.update()  # Screen is NOT repainted
     screen.force_update()  # Screen is going to be repainted
@@ -168,6 +171,9 @@ Some restrictions exists. The most significant so far is the fact that the notif
     screen.update()  # Here the screen is going to be repainted.
 ```
 
+### UI module
+
+For the moment the UI module is mostly in `alpha` stage, there's still a lot of things missing. One of the limitation is that the `Screen` might not know that it needs to be re-rendered. So it is a good idea for the moment to call `Screen.trigger_rendering()` when updating a UI component. Another more extreme option is to call `Screen.force_update()` instead of `Screen.update()`.
 
 ## Real breaking changes
 
