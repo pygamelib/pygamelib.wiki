@@ -9,7 +9,7 @@ Welcome to the pygamelib wiki!
 In every versions, some breaking changes might be introduced and some changes may need a bit more explanation than the release notes are giving. Here you can find a list of the migration notes from a version to the next.
 
  * [1.2.x to 1.3.0](Migration-1.2.x-to-1.3.0)
- * [1.1.x to 1.2.0](https://github.com/arnauddupuis/pygamelib/wiki/Migrating-from-hac%E2%80%90game%E2%80%90lib-1.1.x-to-pygamelib-1.2.0)
+ * [1.1.x to 1.2.0](Migrating-from-hac‐game‐lib-1.1.x-to-pygamelib-1.2.0)
 
 ## Tutorials
 ### Beginners / new programmers
@@ -64,7 +64,7 @@ It was only after all the changes were published along with version 1.2.0 that I
 
 ## Current project
 
-The pygamelib is now a reasonably featured framework to write console/terminal games. The 1.2.0 version broke some stuff (see the [migration notes](https://github.com/arnauddupuis/pygamelib/wiki/Migrating-from-hac%E2%80%90game%E2%80%90lib-1.1.x-to-pygamelib-1.2.0)) but it was a requirement to pave the way for the next cycle of development.
+The pygamelib is now a reasonably featured framework to write console/terminal games. The 1.2.0 version broke some stuff (see the [migration notes](Migrating-from-hac‐game‐lib-1.1.x-to-pygamelib-1.2.0)) but it was a requirement to pave the way for the next cycle of development.
 
 The library retains its simple roots with the ability to do fun stuff with very little code. But it also allow for more advanced things and particularly with graphics and game logic.
 
