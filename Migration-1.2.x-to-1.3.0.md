@@ -159,7 +159,7 @@ Some restrictions exists. The most significant so far is the fact that the notif
     screen.update()
 
     # In that case however you have to use Screen.force_update() as the change notification is not
-    # passed down (or up) for Color to Text to Screen.
+    # passed down (or up) from Color to Text to Screen.
     text.fg_color.r = 255
     screen.update()  # Screen is NOT repainted
     screen.force_update()  # Screen is going to be repainted
